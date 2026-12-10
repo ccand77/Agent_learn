@@ -4,6 +4,16 @@ import random
 # TODO：设计几条“正则模式 → 候选回复”的规则。先用 “I need sleep” 试一条。
 # 想一想：正则的捕获组该取出哪一段？回复模板里的 {0} 应该填入什么？
 matched_patern={
+    r'I do (.*) at my job':[
+        'Why do you do {0}?',
+        'What about the others?',
+        'Is ok to do {0} at your job'
+    ],
+    r'I love (.*)':[
+        'I love {0} too.',
+        'That\'s great, {0} makes you happy.',
+        'Except{0}, you can also find another hobby.'
+    ],
     r'I feel (.*)':[
         'Why do you feel {0}?',
         'How long have you been{0}?',
@@ -51,6 +61,8 @@ pronoun_swap={
     "i've": "you have", "i'll": "you will", "yours": "mine",
     "mine": "yours"
 }
+#实现上下文记忆
+memory=[]
 # TODO：为捕获到的短语设计代词转换。用 “my book” 检查人称是否转换、book 是否保留。
 def swap_pron(recognized):
     words=recognized.lower().split()
@@ -66,11 +78,13 @@ def response(user_input):
         if match:
             recognized=match.group(1) if match.groups() else ''
             swaped_pron=swap_pron(recognized)
+            memory.append(swaped_pron)
             response=random.choice(responses).format(swaped_pron)
-            return response
+            init_str="I have konwn your "
+            for mem in memory:
+                init_str=init_str+" "+mem+", "
+            return init_str+","+response
     return random.choice(matched_patern[r'.*'])
-            
-
 if __name__=='__main__':
     print("Eliza:Hello,I'm you emotional paterner, what can i do for you?")
     while(True):
